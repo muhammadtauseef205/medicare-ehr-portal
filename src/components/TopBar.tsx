@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   CalendarPlus,
   HeartPulse,
@@ -27,7 +28,7 @@ export function TopBar() {
     <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#071117]/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <div className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-sm">
             <HeartPulse className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -39,7 +40,7 @@ export function TopBar() {
               Clinical EHR Portal · Synthetic Demo
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Search */}
         <div className="relative hidden max-w-sm flex-1 md:block">

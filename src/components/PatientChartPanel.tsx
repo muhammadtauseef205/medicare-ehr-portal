@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
   Activity,
+  ArrowUpRight,
   CheckCircle2,
   ClipboardPlus,
   Droplets,
@@ -25,7 +27,13 @@ const STATUS_FLOW: VisitStatus[] = [
   "Completed",
 ];
 
-function PatientChartContent({ patient }: { patient: PatientRecord }) {
+export function PatientChartContent({
+  patient,
+  showFullPageLink = true,
+}: {
+  patient: PatientRecord;
+  showFullPageLink?: boolean;
+}) {
   const { setPatientStatus, updateVitals, addVisitNote } = useEhr();
 
   const [editingVitals, setEditingVitals] = useState(false);
@@ -70,6 +78,15 @@ function PatientChartContent({ patient }: { patient: PatientRecord }) {
               <span className="font-mono text-xs text-slate-500">
                 {patient.age}y · {patient.sex} · Blood {patient.bloodType}
               </span>
+              {showFullPageLink && (
+                <Link
+                  href={`/patients/${patient.id}`}
+                  className="inline-flex items-center gap-1 rounded-md border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-700 transition-colors hover:bg-teal-500/20 dark:text-teal-300"
+                >
+                  <span>Full Chart</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+              )}
             </div>
 
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
