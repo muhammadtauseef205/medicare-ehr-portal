@@ -17,6 +17,11 @@ import {
   type TriagePriority,
   type VisitStatus,
 } from "@/data/patients";
+import {
+  buildNewPatientRecord,
+  computeTriageStats,
+  filterPatients,
+} from "@/lib/triage";
 
 export type Theme = "dark" | "light";
 
@@ -231,39 +236,7 @@ export function EhrProvider({ children }: { children: ReactNode }) {
       allergies: string[];
     }) => {
       const current = readPatients();
-      const mrnNum = 2047 + current.length;
-      const newRecord: PatientRecord = {
-        id: `pt-${Date.now()}`,
-        mrn: `MRN-${mrnNum}`,
-        name: payload.name,
-        age: payload.age,
-        sex: payload.sex,
-        bloodType: payload.bloodType,
-        department: payload.department,
-        physician: payload.physician,
-        status: "Checked In",
-        priority: payload.priority,
-        appointmentTime: payload.appointmentTime,
-        chiefComplaint: payload.chiefComplaint,
-        allergies: payload.allergies,
-        vitals: {
-          bp: "120/78",
-          heartRate: 74,
-          spo2: 99,
-          tempF: 98.4,
-          recordedAt: "Intake",
-        },
-        medications: [],
-        notes: [
-          {
-            id: `n-${Date.now()}`,
-            timestamp: "Just now",
-            author: "Front Desk Intake",
-            summary: `Scheduled & checked in for: ${payload.chiefComplaint}`,
-            plan: `Assigned to ${payload.physician} (${payload.department}).`,
-          },
-        ],
-      };
+      const newRecord = buildNewPatientRecord(payload, current.length);
       writePatients([newRecord, ...current]);
       setSelectedPatientId(newRecord.id);
       setStatusFilter("All");
@@ -281,20 +254,15 @@ export function EhrProvider({ children }: { children: ReactNode }) {
     notify("Synthetic clinical demo data reset");
   }, [notify]);
 
-  const filteredPatients = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return patients.filter((p) => {
-      if (statusFilter !== "All" && p.status !== statusFilter) return false;
-      if (departmentFilter !== "All" && p.department !== departmentFilter) {
-        return false;
-      }
-      if (q) {
-        const hay = `${p.name} ${p.mrn} ${p.department} ${p.physician} ${p.chiefComplaint}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [patients, statusFilter, departmentFilter, searchQuery]);
+  const filteredPatients = useMemo(
+    () =>
+      filterPatients(patients, {
+        status: statusFilter,
+        department: departmentFilter,
+        searchQuery,
+      }),
+    [patients, statusFilter, departmentFilter, searchQuery],
+  );
 
   const selectedPatient = useMemo(() => {
     return (
@@ -305,18 +273,7 @@ export function EhrProvider({ children }: { children: ReactNode }) {
     );
   }, [patients, selectedPatientId, filteredPatients]);
 
-  const stats = useMemo(
-    () => ({
-      total: patients.length,
-      waiting: patients.filter((p) => p.status === "Checked In").length,
-      inConsult: patients.filter((p) => p.status === "In Consultation").length,
-      completed: patients.filter((p) => p.status === "Completed").length,
-      urgent: patients.filter(
-        (p) => p.priority === "Urgent" && p.status !== "Completed",
-      ).length,
-    }),
-    [patients],
-  );
+  const stats = useMemo(() => computeTriageStats(patients), [patients]);
 
   return (
     <EhrContext.Provider

@@ -1,5 +1,7 @@
 # MediCare Desk — Clinical EHR & Patient Appointments Portal
 
+[![CI](https://github.com/muhammadtauseef205/medicare-ehr-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/muhammadtauseef205/medicare-ehr-portal/actions/workflows/ci.yml)
+
 A responsive clinical Electronic Health Record (EHR) & patient triage dashboard built with **Next.js (App Router)**, **React**, **TypeScript**, and **Tailwind CSS v4**.
 
 > **Note**: All patient names, vitals, medications, and visit notes in this application are 100% synthetic demo data created strictly for portfolio demonstration.
@@ -20,11 +22,14 @@ A responsive clinical Electronic Health Record (EHR) & patient triage dashboard 
 - **Styling**: Tailwind CSS v4
 - **Icons**: Lucide React
 
-## Run Locally
+## Run Locally & Test
 
 ```bash
 npm install
-npm run dev
+npm test      # Run Vitest unit tests
+npm run lint  # Run ESLint
+npm run build # Build production bundle
+npm run dev   # Start local dev server
 ```
 
 ---
